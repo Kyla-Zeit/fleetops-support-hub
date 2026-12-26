@@ -1,0 +1,41 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - run: dotnet build -c Release
+      - name: Smoke-test the API from a different working directory
+        run: |
+          mkdir -p /tmp/fleetrun && cd /tmp/fleetrun
+          ASPNETCORE_URLS=http://127.0.0.1:5184 dotnet "$GITHUB_WORKSPACE/bin/Release/net8.0/FleetOpsSupportHub.dll" &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:5184/health && break || sleep 1; done
+          curl -sf http://127.0.0.1:5184/api/clients
+          curl -sf "http://127.0.0.1:5184/api/tickets?status=Escalated"
+          curl -sf "http://127.0.0.1:5184/api/releases?sundayNightOnly=true"
+          curl -sf http://127.0.0.1:5184/swagger/index.html > /dev/null
+  package-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Publish a self-contained Windows package
+        shell: pwsh
+        run: |
+          dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
+          Copy-Item docs/START-HERE.txt publish/START-HERE.txt
+          Compress-Archive -Path publish/* -DestinationPath FleetOpsSupportHub-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FleetOpsSupportHub-windows
+          path: FleetOpsSupportHub-windows.zip
