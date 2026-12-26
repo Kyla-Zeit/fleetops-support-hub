@@ -1,0 +1,14 @@
+FleetOps Support Hub - start here
+==================================
+
+1. Unzip this package anywhere, such as your Desktop.
+2. Double-click FleetOpsSupportHub.exe. A console window opens; leave it open while you use the app.
+3. Open http://localhost:5184/swagger in your browser to explore and call the API.
+4. Press Ctrl+C in the console window, or close it, to stop the app.
+
+Good to know
+------------
+- No .NET install, account, or API key is required. The package is self-contained.
+- Windows may show an unsigned-app or firewall prompt the first time; choose to allow it on your private network if you want to run it.
+- Demo data is seeded automatically into fleetops.db beside the executable on first run. Delete fleetops.db to reset the demo data, and copy it elsewhere to back it up.
+- The seeded clients, tickets, and releases are fictional. Do not put real client data into this demo copy.
